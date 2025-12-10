@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مدیریت نسخه‌های Git</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1><i class="fas fa-code-branch"></i> مدیریت نسخه‌های Git</h1>
+        <p class="subtitle">
+          مدیریت و سوییچ بین برنچ‌ها و تگ‌های پروژه‌های Git
+        </p>
+      </header>
+
+      <div class="main-content">
+        <div class="sidebar">
+          <div class="section">
+            <h3><i class="fas fa-project-diagram"></i> پروژه‌ها</h3>
+            <div class="projects-list" id="projectsList">
+              <!-- پروژه‌ها اینجا نمایش داده می‌شوند -->
+            </div>
+            <button class="btn btn-primary" id="addProjectBtn">
+              <i class="fas fa-plus"></i> افزودن پروژه جدید
+            </button>
+          </div>
+
+          <div class="section">
+            <h3><i class="fas fa-info-circle"></i> اطلاعات پروژه</h3>
+            <div class="project-info" id="projectInfo">
+              <p>پروژه‌ای انتخاب نشده است</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="section">
+            <h3><i class="fas fa-code-branch"></i> برنچ‌ها</h3>
+            <div class="refs-list" id="branchesList">
+              <!-- برنچ‌ها اینجا نمایش داده می‌شوند -->
+            </div>
+          </div>
+
+          <div class="section">
+            <h3><i class="fas fa-tags"></i> تگ‌ها</h3>
+            <div class="refs-list" id="tagsList">
+              <!-- تگ‌ها اینجا نمایش داده می‌شوند -->
+            </div>
+          </div>
+
+          <div class="section">
+            <h3><i class="fas fa-exchange-alt"></i> سوییچ نسخه</h3>
+            <div class="switch-section">
+              <div class="form-group">
+                <label for="refSelect">انتخاب نسخه برای سوییچ:</label>
+                <select id="refSelect" class="form-control">
+                  <option value="">لطفاً یک نسخه انتخاب کنید</option>
+                </select>
+              </div>
+              <button class="btn btn-success" id="switchBtn">
+                <i class="fas fa-exchange-alt"></i> سوییچ به نسخه انتخاب شده
+              </button>
+              <div class="alert" id="switchMessage"></div>
+            </div>
+            <!-- بعد از بخش سوییچ نسخه، این بخش را اضافه کنید -->
+            <div class="section">
+              <h3><i class="fas fa-sync-alt"></i> عملیات Git</h3>
+              <div class="git-actions">
+                <div class="action-buttons">
+                  <button class="btn btn-info" id="refreshBtn">
+                    <i class="fas fa-redo"></i> بروزرسانی اطلاعات
+                  </button>
+                  <button class="btn btn-primary" id="pullBtn">
+                    <i class="fas fa-download"></i> Git Pull (دریافت تغییرات)
+                  </button>
+                  <button class="btn btn-warning" id="createBranchBtn">
+                    <i class="fas fa-code-branch"></i> ایجاد برنچ جدید
+                  </button>
+                </div>
+
+                <div
+                  class="form-group mt-3"
+                  id="createBranchForm"
+                  style="display: none"
+                >
+                  <div class="form-row">
+                    <div class="col">
+                      <input
+                        type="text"
+                        id="newBranchName"
+                        class="form-control"
+                        placeholder="نام برنچ جدید"
+                      />
+                    </div>
+                    <div class="col">
+                      <input
+                        type="text"
+                        id="startPoint"
+                        class="form-control"
+                        placeholder="نقطه شروع (اختیاری)"
+                      />
+                    </div>
+                    <div class="col-auto">
+                      <button class="btn btn-success" id="submitCreateBranch">
+                        <i class="fas fa-check"></i> ایجاد
+                      </button>
+                      <button class="btn btn-secondary" id="cancelCreateBranch">
+                        <i class="fas fa-times"></i> انصراف
+                      </button>
+                    </div>
+                  </div>
+                  <small class="form-text text-muted"
+                    >برای ایجاد برنچ از commit فعلی، فیلد نقطه شروع را خالی
+                    بگذارید</small
+                  >
+                </div>
+
+                <div class="alert mt-3" id="gitActionsMessage"></div>
+              </div>
+            </div>
+
+            <!-- مودال حذف برنچ -->
+            <div class="modal" id="deleteBranchModal">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h3><i class="fas fa-trash-alt"></i> حذف برنچ</h3>
+                  <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                  <p id="deleteBranchMessage">
+                    آیا از حذف این برنچ اطمینان دارید؟
+                  </p>
+                  <div class="form-check">
+                    <input
+                      type="checkbox"
+                      id="forceDelete"
+                      class="form-check-input"
+                    />
+                    <label for="forceDelete" class="form-check-label"
+                      >حذف اجباری (حتی اگر تغییرات merge نشده باشد)</label
+                    >
+                  </div>
+                  <div class="form-actions mt-3">
+                    <button type="button" class="btn btn-secondary close">
+                      انصراف
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      id="confirmDeleteBranch"
+                    >
+                      حذف برنچ
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <footer>
+        <p>سیستم مدیریت نسخه‌های Git - توسعه داده شده با Node.js</p>
+      </footer>
+    </div>
+
+    <!-- مودال افزودن پروژه -->
+    <div class="modal" id="addProjectModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-plus"></i> افزودن پروژه جدید</h3>
+          <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="addProjectForm">
+            <div class="form-group">
+              <label for="projectName">نام پروژه:</label>
+              <input
+                type="text"
+                id="projectName"
+                class="form-control"
+                required
+                placeholder="مثال: پروژه وب سایت"
+              />
+            </div>
+            <div class="form-group">
+              <label for="projectPath">مسیر پروژه Git:</label>
+              <input
+                type="text"
+                id="projectPath"
+                class="form-control"
+                required
+                placeholder="مثال: /home/user/projects/my-project"
+              />
+              <small class="form-text"
+                >مسیر کامل دایرکتوری پروژه Git را وارد کنید</small
+              >
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary close">
+                انصراف
+              </button>
+              <button type="submit" class="btn btn-primary">ذخیره پروژه</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
