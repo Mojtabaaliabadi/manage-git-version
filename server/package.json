@@ -1,0 +1,18 @@
+{
+  "name": "git-version-manager",
+  "version": "1.0.0",
+  "description": "Git Version Manager with Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "simple-git": "^3.19.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
